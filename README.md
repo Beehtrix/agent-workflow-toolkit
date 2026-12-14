@@ -1,14 +1,28 @@
 # Agent Workflow Toolkit
 
-A lightweight, modular Python toolkit for building AI agent workflows.
+[![Python CI](https://github.com/shindepratish/agent-workflow-toolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shindepratish/agent-workflow-toolkit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+A lightweight, modular Python toolkit for building and inspecting AI agent workflows without depending on a particular AI provider.
 
 **Status:** Early development (0.1.0). Not yet production-ready or published to PyPI.
 
-The initial goal is to provide a small, provider-independent way to compose Python functions into sequential workflows. No AI API key or external runtime dependency is needed.
+[Quick start](#quick-start) · [Execution tracking](#execution-tracking) · [Contribute](#contribute) · [Architecture](docs/architecture.md)
+
+## Why this project?
+
+When an application chains multiple steps together, it can be difficult to determine which step failed and how long each step took. This toolkit explores a small, explicit workflow API for Python functions, with opt-in execution reports.
+
+- Compose named synchronous tasks and pass results between them.
+- Inspect ordered task status, elapsed time, and failure metadata.
+- Preserve the original exception when a task fails.
+- Run locally with no AI API key and no external runtime dependencies.
+
+This is a deliberately narrow workflow building block, not a full agent framework or an AI model integration. We welcome concrete use cases and feedback about where this approach is useful.
 
 ## Quick start
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. CI currently tests Python 3.10–3.13 on Ubuntu.
 
 ```sh
 git clone https://github.com/shindepratish/agent-workflow-toolkit.git
@@ -20,7 +34,7 @@ python examples/basic_workflow.py
 python -m pytest
 ```
 
-On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`.
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. Windows and macOS compatibility are not yet covered by CI.
 
 ```python
 from agent_workflow import Task, Workflow
@@ -33,7 +47,16 @@ print(workflow.run("  Hello world  "))
 # {'text': 'hello world', 'words': 2}
 ```
 
-Each task receives the preceding task's output. An empty workflow returns its input. If a task raises an exception, execution stops and a TaskExecutionError identifies the failed task; the original exception is preserved as its cause.
+Each task receives the preceding task's output. An empty workflow returns its input. A task failure stops execution and raises TaskExecutionError, preserving the original exception as its cause.
+
+```mermaid
+flowchart LR
+    A[Input] --> B[Named task A]
+    B --> C[Named task B]
+    C --> D[Output]
+    B -.-> E[Optional execution report]
+    C -.-> E
+```
 
 ## Execution tracking
 
@@ -65,10 +88,26 @@ except TaskExecutionError as error:
 
 Reports are immutable and contain task names, positions, statuses, elapsed seconds, and exception type names for failed tasks. Skipped tasks have no elapsed time. Inputs, outputs, exception messages and tracebacks are not included in reports. Keep secrets out of task names; the original chained exception can contain sensitive data. The library does not automatically log or export reports. The original `run()` method does not collect reports.
 
-## Scope
+## Contribute
 
-The toolkit supports synchronous sequential execution and optional in-memory execution reports. Async execution, retries, persistent state, model adapters and branching are potential future work, not current features.
+Contributions from new and experienced developers are welcome. Useful work includes reproducible bug reports, regression tests, examples, documentation, and carefully scoped features.
 
-See [architecture](docs/architecture.md) and [contributing](CONTRIBUTING.md). Contributions should solve real problems, include relevant tests, and be independently reviewed.
+- [Good first issues](https://github.com/shindepratish/agent-workflow-toolkit/labels/good%20first%20issue): approachable contributions.
+- [Help wanted](https://github.com/shindepratish/agent-workflow-toolkit/labels/help%20wanted): development opportunities.
+- [All open issues](https://github.com/shindepratish/agent-workflow-toolkit/issues): discuss a problem or propose a use case.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), check whether someone is already working on the issue, and comment with your proposed approach before undertaking substantial changes. Fork the repository, create a focused branch, implement and test your improvement, then open a pull request against `main`.
+
+Please submit work that genuinely improves the project, not duplicate or artificial activity. Maintainer review and passing CI are required before merging. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Scope and roadmap
+
+Implemented: synchronous sequential execution, error propagation and optional in-memory execution reports.
+
+Proposed, not implemented: JSON export, wider compatibility testing, retry policies, async execution, persistence, branching and model adapters. See [open issues](https://github.com/shindepratish/agent-workflow-toolkit/issues) for current priorities. New capabilities should be justified by concrete developer needs.
+
+The synchronous runner is intended only for synchronous tasks. Do not use untrusted task functions. See [architecture](docs/architecture.md) for implementation details and [security policy](SECURITY.md) for reporting and limitations.
+
+## License
 
 MIT licensed. See [LICENSE](LICENSE).
