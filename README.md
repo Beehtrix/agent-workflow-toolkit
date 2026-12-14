@@ -112,9 +112,9 @@ Please submit work that genuinely improves the project, not duplicate or artific
 
 ## Scope and roadmap
 
-Implemented: synchronous sequential execution, error propagation and optional in-memory execution reports.
+Implemented: synchronous sequential execution, error propagation, optional in-memory execution reports and JSON export of a report.
 
-Proposed, not implemented: JSON export, wider compatibility testing, retry policies, async execution, persistence, branching and model adapters. See [open issues](https://github.com/shindepratish/agent-workflow-toolkit/issues) for current priorities. New capabilities should be justified by concrete developer needs.
+Proposed, not implemented: wider compatibility testing, retry policies, async execution, persistence, branching and model adapters. See [open issues](https://github.com/shindepratish/agent-workflow-toolkit/issues) for current priorities. New capabilities should be justified by concrete developer needs.
 
 The synchronous runner is intended only for synchronous tasks. Do not use untrusted task functions. See [architecture](docs/architecture.md) for implementation details and [security policy](SECURITY.md) for reporting and limitations.
 
