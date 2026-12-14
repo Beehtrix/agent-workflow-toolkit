@@ -35,9 +35,39 @@ print(workflow.run("  Hello world  "))
 
 Each task receives the preceding task's output. An empty workflow returns its input. If a task raises an exception, execution stops and a TaskExecutionError identifies the failed task; the original exception is preserved as its cause.
 
+## Execution tracking
+
+Opt in to per-run status and elapsed time:
+
+```python
+output, report = workflow.run_with_report("  Hello world  ")
+print(report.status)  # succeeded
+for task in report.tasks:
+    print(task.index, task.name, task.status, task.elapsed_seconds)
+```
+
+On failure, the same exception behavior is preserved, with a partial execution report attached:
+
+```python
+from agent_workflow import TaskExecutionError
+
+def fail(value):
+    raise ValueError("invalid request")
+
+broken = Workflow([Task("validate", fail), Task("later", str)])
+try:
+    broken.run_with_report("input")
+except TaskExecutionError as error:
+    print(error.report.status)  # failed
+    print(error.report.tasks[0].error_type)  # ValueError
+    print(error.report.tasks[1].status)  # skipped
+```
+
+Reports are immutable and contain task names, positions, statuses, elapsed seconds, and exception type names for failed tasks. Skipped tasks have no elapsed time. Inputs, outputs, exception messages and tracebacks are not included in reports. Keep secrets out of task names; the original chained exception can contain sensitive data. The library does not automatically log or export reports. The original `run()` method does not collect reports.
+
 ## Scope
 
-The foundation supports synchronous sequential execution only. Async execution, retries, structured execution traces, persistent state, model adapters and branching are potential future work, not current features.
+The toolkit supports synchronous sequential execution and optional in-memory execution reports. Async execution, retries, persistent state, model adapters and branching are potential future work, not current features.
 
 See [architecture](docs/architecture.md) and [contributing](CONTRIBUTING.md). Contributions should solve real problems, include relevant tests, and be independently reviewed.
 
